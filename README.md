@@ -60,7 +60,7 @@ node bin/editor.mjs serve --open           the sample site with the edit bar on
 node bin/editor.mjs serve <site folder>    your own site with the edit bar on; saves go to its files
 node bin/editor.mjs check <site folder>    what is editable on each page, and what would stop a save
 node bin/editor.mjs tag <site folder>      mark headings, paragraphs, buttons, pictures and colors as editable
-node bin/editor.mjs install <site folder>  copy the two files a live site needs
+node bin/editor.mjs install <site folder>  add the two files a live site needs, and load the editor on its pages
 node bin/editor.mjs reset                  put the practice copy of the sample site back as shipped
 ```
 

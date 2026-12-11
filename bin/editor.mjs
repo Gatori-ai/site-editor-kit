@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { KIT, PORT, PRACTICE, listen, running, practiceSite } from '../src/server.mjs';
-import { checkFile, tagFile, pages } from '../src/tag.mjs';
+import { checkFile, tagFile, addScript, pages } from '../src/tag.mjs';
 
 const HELP = `Site Editor Kit
 
@@ -12,7 +12,7 @@ const HELP = `Site Editor Kit
   node bin/editor.mjs check <folder or page> [--json]          what is editable on each page, and what would stop a save
   node bin/editor.mjs tag <folder or page> [--dry-run]         mark headings, paragraphs, buttons, pictures and colors as editable
   node bin/editor.mjs install <site folder> [--functions <folder>] [--force]
-                                                               copy editor.js and the save function into a site
+                                                               copy editor.js and the save function into a site, and load editor.js on its marked pages
   node bin/editor.mjs reset                                    put the practice copy of the sample site back as shipped
 
 serve with no folder opens a practice copy of the sample site (practice-site/, which git ignores).
@@ -100,7 +100,7 @@ try {
         const plan = tagFile(p, root, { dryRun });
         const name = path.relative(root, p) || path.basename(p);
         if (!plan.changed) { console.log(`${name}: nothing to add.`); continue; }
-        console.log(`${name}: ${dryRun ? 'would mark' : 'marked'} ${plural(plan.text.length, 'piece')} of text, ${plural(plan.media.length, 'picture')}${plan.colors ? `, ${plural(plan.colors.variables.length, 'color')} from ${plan.colors.stylesheet}` : ''}${plan.script ? ', and added the editor.js line' : ''}.`);
+        console.log(`${name}: ${dryRun ? 'would mark' : 'marked'} ${plural(plan.text.length, 'piece')} of text, ${plural(plan.media.length, 'picture')}${plan.colors ? `, ${plural(plan.colors.variables.length, 'color')} from ${plan.colors.stylesheet}` : ''}.`);
         for (const s of plan.skipped) console.log(`  read  ${s}`);
       }
       console.log(dryRun ? 'Nothing was written. Run it again without --dry-run to write the tags.' : `Run "node bin/editor.mjs check ${f._[0]}" to see every editable piece.`);
@@ -129,6 +129,7 @@ try {
         fs.copyFileSync(from, to);
         console.log(`  copied          ${to}`);
       }
+      for (const p of pages(site)) if (addScript(p)) console.log(`  added the editor.js line to ${path.relative(site, p)}`);
       const dir = path.relative(top, site).split(path.sep).join('/');
       if (dir) console.log(`\nThe pages sit in "${dir}" inside the repository. Add the site setting SITE_DIR with the value ${dir}.`);
       process.exitCode = blocked ? 1 : 0;

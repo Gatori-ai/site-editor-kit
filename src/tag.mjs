@@ -153,17 +153,19 @@ export function planTags(html, file = 'index.html', root = path.dirname(path.res
     }
   }
 
-  // The script that draws the edit bar.
-  let script = false;
-  const bodyEnd = html.toLowerCase().lastIndexOf('</body>');
-  if (!hasScript(html) && bodyEnd !== -1) {
-    script = true;
-    inserts.push({ at: bodyEnd, text: '<script src="/editor.js" defer></script>\n' });
-  }
-
   let out = html;
   for (const ins of inserts.sort((a, b) => b.at - a.at)) out = out.slice(0, ins.at) + ins.text + out.slice(ins.at);
-  return { html: out, text, media, colors, script, skipped, changed: out !== html };
+  return { html: out, text, media, colors, skipped, changed: out !== html };
+}
+
+// Adds the line that loads editor.js to a marked page. A live site needs it; the local server adds it by itself.
+export function addScript(file) {
+  const html = fs.readFileSync(file, 'utf8');
+  const marked = /\sdata-editable(-media)?=|<meta\s+name=["']editor-colors["']/i.test(html);
+  const at = html.toLowerCase().lastIndexOf('</body>');
+  if (!marked || hasScript(html) || at === -1) return false;
+  fs.writeFileSync(file, `${html.slice(0, at)}<script src="/editor.js" defer></script>\n${html.slice(at)}`);
+  return true;
 }
 
 export function tagFile(file, root, { dryRun = false } = {}) {
@@ -230,7 +232,7 @@ export function checkFile(file, root = path.dirname(path.resolve(file))) {
 
   const script = hasScript(html);
   const editable = text.length + media.length + colors.length;
-  if (editable && !script) notes.push('The page does not load editor.js. The local server adds it for you; a live site needs <script src="/editor.js" defer></script> before </body>.');
+  if (editable && !script) notes.push('The page does not load editor.js yet. The local server adds it while it serves the page. For a live site, "install" writes the line.');
   const plan = planTags(html, file, root);
   const couldTag = { text: plan.text.length, media: plan.media.length, colors: plan.colors ? plan.colors.variables.length : 0 };
   return { file, ok: problems.length === 0, text, media, colors, stylesheet, script, problems, notes, couldTag, skipped: plan.skipped };

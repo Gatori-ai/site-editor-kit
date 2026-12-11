@@ -377,7 +377,7 @@ test('tag marks headings, paragraphs, buttons, pictures and colors', () => {
   assert.match(plan.html, /<p><\/p>/, 'an empty paragraph is left alone');
   assert.match(plan.html, /var x = "<p>not a paragraph<\/p>";/, 'script text is left alone');
   assert.match(plan.html, /<meta name="editor-colors" content="--brand, --soft">\n<meta name="editor-stylesheet" content="index\.html">\n<\/head>/);
-  assert.match(plan.html, /<script src="\/editor\.js" defer><\/script>\n<\/body>/);
+  assert.doesNotMatch(plan.html, /editor\.js/, 'the script line is the install step');
   assert.equal(plan.html.match(/data-editable="kept"/g).length, 1);
 });
 
@@ -464,7 +464,7 @@ test('the command line: check, tag, install', () => {
   const dir = emptyDir();
   fs.writeFileSync(path.join(dir, 'index.html'), PLAIN);
   r = cli('tag', dir, '--dry-run');
-  assert.match(r.stdout, /index\.html: would mark 8 pieces of text, 2 pictures, 2 colors from index\.html, and added the editor\.js line\./);
+  assert.match(r.stdout, /index\.html: would mark 8 pieces of text, 2 pictures, 2 colors from index\.html\./);
   assert.equal(fs.readFileSync(path.join(dir, 'index.html'), 'utf8'), PLAIN);
   r = cli('tag', dir);
   assert.match(r.stdout, /index\.html: marked 8 pieces of text/);
@@ -476,7 +476,12 @@ test('the command line: check, tag, install', () => {
   assert.equal(r.status, 0, r.stderr);
   assert.deepEqual(fs.readFileSync(path.join(dir, 'editor.js')), fs.readFileSync(path.join(REPO, 'kit', 'editor.js')));
   assert.ok(fs.existsSync(path.join(dir, 'netlify', 'functions', 'site-editor.mjs')));
-  assert.match(cli('install', dir).stdout, /already there/);
+  assert.match(r.stdout, /added the editor\.js line to index\.html/);
+  assert.match(fs.readFileSync(path.join(dir, 'index.html'), 'utf8'), /<script src="\/editor\.js" defer><\/script>\n<\/body>/);
+  r = cli('install', dir);
+  assert.match(r.stdout, /already there/);
+  assert.doesNotMatch(r.stdout, /added the editor/);
+  assert.equal(fs.readFileSync(path.join(dir, 'index.html'), 'utf8').match(/editor\.js/g).length, 1);
   fs.writeFileSync(path.join(dir, 'editor.js'), '// theirs');
   r = cli('install', dir);
   assert.equal(r.status, 1);
@@ -500,7 +505,7 @@ test('the shipped files hold no dashes, no private paths and only ASCII in pages
   const files = ['README.md', 'AGENTS.md', 'kit/editor.js', 'kit/netlify/functions/site-editor.mjs', 'demo/site/index.html', 'demo/site/styles.css', 'bin/editor.mjs', 'src/server.mjs', 'src/tag.mjs'];
   for (const f of files) {
     const text = fs.readFileSync(path.join(REPO, f), 'utf8');
-    assert.doesNotMatch(text, /[–—]/, `${f} holds an en or em dash`);
+    assert.doesNotMatch(text, new RegExp(`[${String.fromCharCode(0x2013, 0x2014)}]`), `${f} holds an en or em dash`);
     assert.doesNotMatch(text, /\/Users\//, `${f} holds a private path`);
     if (f.endsWith('.html')) assert.doesNotMatch(text, /[^\x00-\x7F]/, `${f} holds a character outside ASCII`);
   }
