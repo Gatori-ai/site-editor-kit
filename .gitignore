@@ -1,0 +1,6 @@
+node_modules/
+.DS_Store
+*.tmp-*
+
+# Your practice copy of the sample site. "node bin/editor.mjs reset" makes a fresh one.
+/practice-site

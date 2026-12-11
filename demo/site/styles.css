@@ -1,0 +1,74 @@
+/* Maya Okafor's sample site. The four colors below are editable from the Colors button. */
+:root {
+  --paper: #F4EEE4;
+  --ink: #1F3B3A;
+  --sage: #8FA58A;
+  --ember: #C2643D;
+  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 18px/1.65 var(--sans); }
+img { display: block; width: 100%; height: 100%; object-fit: cover; }
+a { color: inherit; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 500; line-height: 1.08; letter-spacing: -.01em; margin: 0; }
+h1 { font-size: clamp(42px, 5.6vw, 76px); }
+h2 { font-size: clamp(32px, 3.6vw, 48px); }
+h3 { font-size: 26px; line-height: 1.2; }
+p { margin: 0; }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 20px; max-width: 1180px; margin: 0 auto; padding: 26px 32px; }
+.name { font: 500 24px/1 var(--serif); text-decoration: none; }
+.top nav { display: flex; align-items: center; gap: 28px; font-size: 16px; }
+.top nav a { text-decoration: none; }
+.top nav a:hover { color: var(--ember); }
+
+.btn { display: inline-block; background: var(--ember); color: #FFF9F1; text-decoration: none; font: 600 17px/1 var(--sans);
+  padding: 17px 26px; border-radius: 999px; border: 2px solid var(--ember); }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
+.btn.small { padding: 11px 18px; font-size: 15px; }
+.top nav a.btn:hover { color: #FFF9F1; }
+.eyebrow { font: 600 13px/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--ember); margin-bottom: 20px; }
+.fine { font-size: 15px; opacity: .72; }
+
+main { max-width: 1180px; margin: 0 auto; padding: 0 32px; }
+.hero { display: grid; grid-template-columns: 1.08fr .92fr; gap: 56px; align-items: center; padding: 34px 0 96px; }
+.lede { font-size: 21px; line-height: 1.55; max-width: 34em; margin-top: 26px; }
+.actions { display: flex; flex-wrap: wrap; gap: 14px; margin: 34px 0 18px; }
+.hero-art { margin: 0; aspect-ratio: 9 / 10; border-radius: 240px 240px 22px 22px; overflow: hidden; background: var(--sage); }
+
+.offers { padding: 20px 0 100px; }
+.offers h2 { margin-bottom: 38px; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.card { background: #FBF7F0; border: 1px solid rgba(31, 59, 58, .14); border-radius: 20px; padding: 32px 30px 30px; display: flex; flex-direction: column; gap: 14px; }
+.card .tag { align-self: flex-start; font: 600 12px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; background: var(--sage); color: var(--ink); padding: 8px 12px; border-radius: 999px; }
+.card .more { margin-top: auto; padding-top: 10px; font-weight: 600; color: var(--ember); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+
+.about { display: grid; grid-template-columns: .8fr 1.2fr; gap: 64px; align-items: center; padding: 0 0 100px; }
+.portrait { margin: 0; aspect-ratio: 8 / 9; border-radius: 22px; overflow: hidden; background: var(--sage); }
+.about h2 { margin-bottom: 22px; }
+.about p + p { margin-top: 16px; }
+blockquote { margin: 34px 0 10px; padding-left: 22px; border-left: 3px solid var(--ember); font: italic 25px/1.4 var(--serif); }
+
+.podcast { display: flex; align-items: center; justify-content: space-between; gap: 32px; background: var(--sage); border-radius: 26px; padding: 46px 50px; margin-bottom: 100px; }
+.podcast .eyebrow { color: var(--ink); }
+.podcast h2 { margin-bottom: 12px; }
+.podcast p { max-width: 34em; }
+.podcast .btn { flex: none; }
+
+.retreat { border-radius: 26px; padding: 110px 50px; text-align: center; color: #FFF9F1; background-color: var(--ink); background-size: cover; background-position: center; margin-bottom: 80px; }
+.retreat .eyebrow { color: #F1C9A8; }
+.retreat p:not(.eyebrow) { max-width: 30em; margin: 20px auto 32px; font-size: 20px; }
+
+footer { max-width: 1180px; margin: 0 auto; padding: 30px 32px 110px; border-top: 1px solid rgba(31, 59, 58, .16); display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; font-size: 15px; }
+footer .sample { opacity: .7; }
+
+@media (max-width: 860px) {
+  .top nav a:not(.btn) { display: none; }
+  .hero, .about { grid-template-columns: 1fr; gap: 36px; }
+  .hero { padding-bottom: 70px; }
+  .cards { grid-template-columns: 1fr; }
+  .podcast { flex-direction: column; align-items: flex-start; padding: 36px 28px; }
+  .retreat { padding: 80px 26px; }
+}
